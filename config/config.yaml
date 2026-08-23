@@ -1,0 +1,88 @@
+subinfo_fields:
+  - {name: subject_id, type: int, constraints: {min: 101, max: 999, digits: 3}}
+  - {name: age, type: int, constraints: {min: 18, max: 80}}
+  - {name: gender, type: choice, choices: [男, 女, 其他]}
+subinfo_mapping:
+  subject_id: 被试编号
+  age: 年龄
+  gender: 性别
+  Participant Information: 被试信息
+  registration_failed: 登记失败
+  registration_successful: 登记成功
+  invalid_input: "{field} 输入无效"
+
+window: {size: [1280, 800], units: deg, screen: 0, bg_color: "#707070", fullscreen: false, monitor_width_cm: 35.5, monitor_distance_cm: 57}
+
+task:
+  task_name: Muller-Lyer Illusion Task
+  save_path: ./outputs/web
+  language: Chinese
+  voice_name: zh-CN-YunyangNeural
+  voice_enabled: false
+  input_mode: keyboard
+  total_blocks: 1
+  total_trials: 20
+  trial_per_block: 20
+  conditions: [start_short, start_long]
+  condition_weights: {start_short: 1, start_long: 1}
+  starting_lengths: {start_short: 6.0, start_long: 10.0}
+  key_list: [left, right, space]
+  adjustment_keys: {shorten: left, lengthen: right, confirm: space}
+  seed_mode: same_within_sub
+  overall_seed: 108108
+  delta: 0.0
+  reference_length_deg: 8.0
+  comparison_min_deg: 4.0
+  comparison_max_deg: 12.0
+  adjustment_step_deg: 0.1
+  max_adjustment_steps: 100
+  figure:
+    fin_length_deg: 2.0
+    fin_angle_deg: 30.0
+    reference_pos: [-6.0, 0.5]
+    comparison_pos: [6.0, 0.5]
+    line_color: white
+    line_width_px: 4.0
+    web_line_thickness_deg: 0.10
+  phase_order: [instruction, fixation, adjustment, iti, good_bye]
+
+timing: {fixation_duration: 0.5, adjustment_deadline: 15.0, iti_duration: 0.5}
+
+stimuli:
+  instruction:
+    type: text
+    font: "SimHei, Microsoft YaHei, sans-serif"
+    text: |-
+      每次会同时看到两条带箭羽的水平线。左侧参考线长度固定，右侧调节线长度可以改变。
+
+      请只根据视觉感受，把右侧线段调到与左侧线段看起来一样长。
+
+      ← 缩短右侧线    → 加长右侧线    空格键确认
+
+      可以来回调节；任务中不会提示正确答案。共 20 次。
+
+      按空格键开始。
+    color: white
+    height: 0.70
+    wrapWidth: 900
+    pos: [0, 0]
+  fixation: {type: text, font: "SimHei, Microsoft YaHei, sans-serif", text: "+", color: white, height: 0.85, pos: [0, 0]}
+  reference_label: {type: text, font: "SimHei, Microsoft YaHei, sans-serif", text: "参考线", color: white, height: 0.55, pos: [-6.0, -2.1]}
+  comparison_label: {type: text, font: "SimHei, Microsoft YaHei, sans-serif", text: "调节线", color: white, height: 0.55, pos: [6.0, -2.1]}
+  adjustment_hint: {type: text, font: "SimHei, Microsoft YaHei, sans-serif", text: "← 缩短    → 加长    空格键确认", color: "#F3F4F6", height: 0.52, pos: [0, -4.7]}
+  blank: {type: rect, width: 40, height: 30, fillColor: "#707070", lineColor: "#707070", lineWidth: 0, pos: [0, 0]}
+  good_bye:
+    type: text
+    font: "SimHei, Microsoft YaHei, sans-serif"
+    text: "任务完成\n\n有效试次：{completed} / {total}\n主观等长点（PSE）：{pse}\n调节离散度（DL）：{dl}\n错觉量：{illusion}\n相对错觉量：{illusion_pct}\n\n按空格键退出。"
+    color: white
+    height: 0.66
+    wrapWidth: 850
+    pos: [0, 0]
+
+triggers:
+  map: {experiment_start: 1, block_start: 10, fixation: 20, adjustment_start_short: 31, adjustment_start_long: 32, shorten: 41, lengthen: 42, confirm: 43, adjustment_timeout: 44, iti: 80, block_end: 90, experiment_end: 99}
+  driver: {type: browser_event}
+  policy: {strict: false}
+  timing: {post_delay_s: 0.001}
+

@@ -1,0 +1,19 @@
+id: H000108
+slug: muller-lyer-illusion-task
+title: Muller-Lyer Illusion Task
+acquisition: behavior
+variant: html
+cognitive_domain: [visual-perception, geometric-illusion, psychophysics]
+maturity: draft
+version:
+  release_tag: v0.1.0
+contracts:
+  taps: v0.2.0
+runtime:
+  profile: web
+evidence:
+  - https://engineering.purdue.edu/~ece511/OnLineLabs/Index.html
+  - https://engineering.purdue.edu/~ece511/LectureNotes/pp05new2.pdf
+  - https://doi.org/10.1073/pnas.0409314102
+maintainer: [TaskBeacon]
+
