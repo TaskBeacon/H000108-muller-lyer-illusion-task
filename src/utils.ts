@@ -38,15 +38,13 @@ export function currentLength(
 ): number {
   const keys = settings.adjustment_keys as Record<string, string>;
   const step = Number(settings.adjustment_step_deg);
-  const delta = responsesBefore(snapshot, beforeStep).reduce(
-    (sum, key) => sum + (key === keys.lengthen ? step : key === keys.shorten ? -step : 0),
-    0
-  );
-  return clampLength(
-    startingLength(settings, condition) + delta,
-    Number(settings.comparison_min_deg),
-    Number(settings.comparison_max_deg)
-  );
+  let length = startingLength(settings, condition);
+  for (const key of responsesBefore(snapshot, beforeStep)) {
+    if (key !== keys.lengthen && key !== keys.shorten) break;
+    const next = length + (key === keys.lengthen ? step : -step);
+    length = clampLength(Number(next.toFixed(10)), Number(settings.comparison_min_deg), Number(settings.comparison_max_deg));
+  }
+  return length;
 }
 
 export function remainingAdjustmentTime(
@@ -58,7 +56,7 @@ export function remainingAdjustmentTime(
     (sum, value) => sum + value,
     0
   );
-  return Math.max(0.001, Number(settings.adjustment_deadline) - elapsed);
+  return Math.max(0, Number(settings.adjustment_deadline) - elapsed);
 }
 
 export function shouldRunAdjustmentStep(
@@ -73,7 +71,7 @@ export function shouldRunAdjustmentStep(
     const previous = responseAt(snapshot, stepIndex - 1);
     if (previous !== keys.shorten && previous !== keys.lengthen) return false;
   }
-  return remainingAdjustmentTime(settings, snapshot, stepIndex) > 0.001;
+  return remainingAdjustmentTime(settings, snapshot, stepIndex) > 0;
 }
 
 function lineRect(
@@ -134,6 +132,7 @@ export function mullerLyerPairStimuli(settings: SettingsView, comparisonLength: 
 
 export function summarizeTrials(rows: ReducedTrialRow[], referenceLength: number) {
   const values = rows
+    .filter((row) => row.confirmed === true)
     .map((row) => row.adjusted_length_deg)
     .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
   const pse = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;

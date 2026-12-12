@@ -28,7 +28,9 @@
 - Browser font fallbacks and pixel-oriented instruction wrapping replace PsychoPy-specific text layout.
 - The web task precompiles up to 100 public `captureResponse` stages; only the next active step runs. Remaining duration is resolved as 15 s minus elapsed active steps, preserving the canonical total deadline without task-local browser plumbing.
 
-## Validation
+The two-trial demo uses both starting conditions and keeps production timing. Only formal sessions run all 20 trials. Both platforms report an early response cap separately as `step_limit`.
+
+## Historical validation of the original transfer
 
 - Task-local TypeScript compilation: PASS.
 - Task-local alignment/analysis tests: 3 PASS (bidirectional step logic, exact fin-direction geometry, and PSE/DL/illusion formulas).

@@ -60,12 +60,27 @@ describe("Muller-Lyer web alignment helpers", () => {
 
   it("matches canonical PSE, sample DL, and illusion formulas", () => {
     const summary = summarizeTrials([
-      { adjusted_length_deg: 6.8 },
-      { adjusted_length_deg: 7.0 }
+      { confirmed: true, adjusted_length_deg: 6.8 },
+      { confirmed: true, adjusted_length_deg: 7.0 },
+      { confirmed: false, adjusted_length_deg: 10 },
+      { confirmed: true, adjusted_length_deg: NaN }
     ] as any, 8);
     expect(summary.pse_deg).toBeCloseTo(6.9);
     expect(summary.dl_deg).toBeCloseTo(Math.sqrt(0.02));
     expect(summary.illusion_deg).toBeCloseTo(1.1);
     expect(summary.illusion_pct).toBeCloseTo(13.75);
+  });
+
+  it("reverses immediately after repeated presses at either limit", () => {
+    const low = snapshot([...Array(23).fill("left"), "right", "space"]);
+    const high = snapshot([...Array(23).fill("right"), "left", "space"]);
+    expect(currentLength(settings, "start_short", low, 25)).toBe(4.1);
+    expect(currentLength(settings, "start_long", high, 25)).toBe(11.9);
+  });
+
+  it("stops on timeout and leaves insufficient estimates missing", () => {
+    expect(shouldRunAdjustmentStep(settings, snapshot(["left", null]), 2)).toBe(false);
+    expect(summarizeTrials([], 8).illusion_pct).toBeNull();
+    expect(summarizeTrials([{ confirmed: true, adjusted_length_deg: 6 }] as any, 8).dl_deg).toBeNull();
   });
 });

@@ -118,14 +118,15 @@ export function runTrial(
     });
     const adjustmentCount = responses.filter((key) => key === keys.shorten || key === keys.lengthen).length;
     const illusion = reference - adjusted;
+    const stepLimit = !confirmed && adjustmentCount === maxSteps && remainingAdjustmentTime(settings, snapshot, maxSteps) > 0;
     helpers.setTrialState("adjusted_length_deg", confirmed ? adjusted : null);
     helpers.setTrialState("adjustment_rt", confirmed ? responseTimes.reduce((sum, value) => sum + value, 0) : null);
     helpers.setTrialState("adjustment_count", adjustmentCount);
     helpers.setTrialState("confirmed", confirmed);
-    helpers.setTrialState("timed_out", !confirmed);
+    helpers.setTrialState("timed_out", !confirmed && !stepLimit);
     helpers.setTrialState("trial_illusion_deg", confirmed ? illusion : null);
     helpers.setTrialState("trial_illusion_pct", confirmed ? 100 * illusion / reference : null);
-    helpers.setTrialState("outcome", confirmed ? "confirmed" : "timeout");
+    helpers.setTrialState("outcome", confirmed ? "confirmed" : stepLimit ? "step_limit" : "timeout");
   });
   return trial;
 }

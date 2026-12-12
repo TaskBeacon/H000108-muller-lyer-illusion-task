@@ -76,12 +76,12 @@ function signalStage(stimBank: StimBank, id: string, trigger: number, trialIndex
   return trial.build();
 }
 
-function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[] {
+export function buildTrials(settings: SettingsView, stimBank: StimBank, demo = false): CompiledTrial[] {
   reset_trial_counter();
   const triggers = triggerMap(settings);
   const trials: CompiledTrial[] = [
     signalStage(stimBank, "experiment_start", triggers.experiment_start, -2),
-    waitScreen(stimBank, "instruction", "instruction", -1)
+    waitScreen(stimBank, "instruction", demo ? "demo_instruction" : "instruction", -1)
   ];
   let globalIndex = 0;
   for (let blockIndex = 0; blockIndex < Number(settings.total_blocks); blockIndex += 1) {
@@ -90,7 +90,7 @@ function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[
       block_id: blockId,
       block_idx: blockIndex,
       settings,
-      n_trials: Number(settings.trial_per_block)
+      n_trials: demo ? settings.conditions.length : Number(settings.trial_per_block)
     }).generate_conditions({ weights: settings.resolve_condition_weights() });
     trials.push(signalStage(stimBank, `${blockId}_start`, triggers.block_start, globalIndex++));
     block.conditions.forEach((conditionLabel) => {
@@ -100,13 +100,17 @@ function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[
         trial_index: globalIndex++,
         condition: conditionLabel
       });
+      trial.setTrialState("subject_id", String(settings.subject_id));
+      trial.setTrialState("run_mode", demo ? "demo" : "human");
+      trial.setTrialState("synthetic_fixture", demo);
+      trial.setTrialState("schedule_seed", block.seed);
       runTrial(trial, conditionLabel, { settings, stimBank, block_idx: blockIndex });
       trials.push(trial.build());
     });
     trials.push(signalStage(stimBank, `${blockId}_end`, triggers.block_end, globalIndex++));
   }
   trials.push(
-    waitScreen(stimBank, "good_bye", "good_bye", globalIndex++, (rows) => {
+    waitScreen(stimBank, "good_bye", demo ? "demo_good_bye" : "good_bye", globalIndex++, (rows) => {
       const summary = summarizeTrials(rows, Number(settings.reference_length_deg));
       return {
         completed: summary.completed_trials,
@@ -135,7 +139,7 @@ export async function main(root: HTMLElement) {
     settings,
     subInfo: new SubInfo(parsed.subform_config),
     stimBank,
-    buildTrials: () => buildTrials(settings, stimBank)
+    buildTrials: (subject) => buildTrials(settings, stimBank, subject.preview_mode === "demo")
   });
 }
 

@@ -49,6 +49,22 @@ task:
 timing: {fixation_duration: 0.5, adjustment_deadline: 15.0, iti_duration: 0.5}
 
 stimuli:
+  demo_instruction:
+    type: text
+    font: "SimHei, Microsoft YaHei, sans-serif"
+    text: "演示共 2 次，数据仅供体验。\n\n请把右侧水平线调到与左侧看起来一样长。\n← 缩短    → 加长    空格键确认\n\n每次限时 15 秒，超时跳过。按空格键开始。"
+    color: white
+    height: 0.70
+    wrapWidth: 900
+    pos: [0, 0]
+  demo_good_bye:
+    type: text
+    font: "SimHei, Microsoft YaHei, sans-serif"
+    text: "演示完成，已确认 {completed} / {total} 次。\n演示数据仅供体验。\n\n按空格键退出。"
+    color: white
+    height: 0.66
+    wrapWidth: 850
+    pos: [0, 0]
   instruction:
     type: text
     font: "SimHei, Microsoft YaHei, sans-serif"
@@ -59,7 +75,7 @@ stimuli:
 
       ← 缩短右侧线    → 加长右侧线    空格键确认
 
-      可以来回调节；任务中不会提示正确答案。共 20 次。
+      可以来回调节，无对错反馈。共 20 次，每次限时 15 秒，超时跳过。
 
       按空格键开始。
     color: white
